@@ -1,3 +1,4 @@
+ifneq ($(FP2_USE_APPOPS_SU),true)
 LOCAL_PATH:= $(call my-dir)
 include $(CLEAR_VARS)
 
@@ -10,3 +11,4 @@ LOCAL_MODULE:= su
 LOCAL_MODULE_PATH := $(TARGET_OUT_OPTIONAL_EXECUTABLES)
 
 include $(BUILD_EXECUTABLE)
+endif
