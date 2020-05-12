@@ -32,7 +32,9 @@
 #include <android-base/stringprintf.h>
 #include <android-base/strings.h>
 #include <binder/BinderService.h>
+#include <binder/IPCThreadState.h>
 #include <binder/IResultReceiver.h>
+#include <binder/PermissionCache.h>
 #include <binder/Status.h>
 #include <google/protobuf/io/zero_copy_stream_impl_lite.h>
 #include <utils/String16.h>
@@ -108,6 +110,16 @@ status_t PerfProfdNativeService::start() {
 
 status_t PerfProfdNativeService::dump(int fd, const Vector<String16> &args) {
   auto out = std::fstream(base::StringPrintf("/proc/self/fd/%d", fd));
+
+  const IPCThreadState* ipc = IPCThreadState::self();
+  const int pid = ipc->getCallingPid();
+  const int uid = ipc->getCallingUid();
+  if (!PermissionCache::checkPermission(String16("android.permission.DUMP"), pid, uid)) {
+    out << "Permission Denial: can't dump MediaExtractor from pid="
+      << pid << ", uid=" << uid << std::endl;
+    return android::PERMISSION_DENIED;
+  }
+
   out << "Nothing to log, yet!" << std::endl;
 
   return NO_ERROR;
